@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From Rasya For You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Caveat:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blush:#F9E1E5;
+    --blush-deep:#F2C6CE;
+    --rose:#D0466B;
+    --rose-dark:#9C2E4C;
+    --cream:#FFF8F1;
+    --gold:#E3AE4E;
+    --ink:#2B2118;
+    --ink-soft:#7A6B60;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; height:100%; }
+  body{
+    font-family:'Manrope', sans-serif;
+    background: radial-gradient(circle at 50% 20%, var(--blush) 0%, var(--blush-deep) 55%, #EAB4C2 100%);
+    min-height:100vh;
+    overflow:hidden;
+    position:relative;
+    color: var(--ink);
+  }
+
+  /* floating ambient hearts */
+  .ambient{
+    position:fixed; inset:0;
+    pointer-events:none;
+    z-index:0;
+  }
+  .ambient span{
+    position:absolute;
+    bottom:-40px;
+    font-size: 16px;
+    opacity:0.35;
+    animation: floatUp linear infinite;
+    color: var(--rose);
+  }
+  @keyframes floatUp{
+    0%{ transform: translateY(0) rotate(0deg); opacity:0; }
+    10%{ opacity:0.35; }
+    100%{ transform: translateY(-110vh) rotate(30deg); opacity:0; }
+  }
+
+  .stage{
+    position:relative;
+    z-index:1;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 24px;
+  }
+
+  .scene{
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    animation: fadeIn .6s ease both;
+  }
+  .scene.active{ display:flex; }
+  @keyframes fadeIn{
+    from{ opacity:0; transform: translateY(14px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  .hint{
+    margin-top:22px;
+    font-size:12px;
+    letter-spacing:0.05em;
+    color: var(--ink-soft);
+    text-transform:uppercase;
+  }
+
+  /* ---------- Scene 1: Envelope ---------- */
+  .envelope{
+    width:220px;
+    height:150px;
+    position:relative;
+    cursor:pointer;
+    filter: drop-shadow(0 14px 26px rgba(156,46,76,0.28));
+  }
+  .env-body{
+    position:absolute;
+    inset:0;
+    background: var(--cream);
+    border:2px solid var(--rose);
+    border-radius:6px;
+  }
+  .env-flap{
+    position:absolute;
+    top:0; left:0; right:0;
+    height:0;
+    border-left: 110px solid transparent;
+    border-right: 110px solid transparent;
+    border-top: 78px solid var(--blush-deep);
+    transform-origin: top center;
+    transition: transform .5s ease;
+  }
+  .envelope.open .env-flap{
+    transform: rotateX(180deg);
+  }
+  .env-seal{
+    position:absolute;
+    top: 48px; left:50%;
+    transform: translateX(-50%);
+    width:34px; height:34px;
+    background: var(--rose);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:16px;
+    box-shadow: 0 3px 6px rgba(156,46,76,0.4);
+    z-index:2;
+    transition: opacity .3s ease;
+  }
+  .envelope.open .env-seal{ opacity:0; }
+
+  .label-title{
+    font-family:'Caveat', cursive;
+    font-size: 30px;
+    color: var(--rose-dark);
+    margin: 26px 0 4px;
+  }
+
+  /* ---------- Scene 2: Ring / Cupid ---------- */
+  .ring-zone{
+    width:220px;
+    height:180px;
+    position:relative;
+  }
+  .ring{
+    position:absolute;
+    left:50%; top:58%;
+    transform: translate(-50%,-50%) rotate(-18deg);
+    font-size:52px;
+    filter: drop-shadow(0 8px 14px rgba(156,46,76,0.3));
+  }
+  .arrow{
+    position:absolute;
+    left:8%; top:8%;
+    font-size:30px;
+    transform: rotate(48deg);
+    animation: shootIn 1s ease .3s both;
+  }
+  @keyframes shootIn{
+    from{ transform: translate(-60px,-60px) rotate(48deg); opacity:0; }
+    to{ transform: translate(0,0) rotate(48deg); opacity:1; }
+  }
+  .caveat-line{
+    font-family:'Caveat', cursive;
+    font-size:22px;
+    color: var(--rose-dark);
+    margin-top:18px;
+  }
+
+  /* ---------- Scene 3: Retro window ---------- */
+  .window{
+    width: min(300px, 86vw);
+    background: var(--blush-deep);
+    border: 3px solid var(--ink);
+    border-radius: 4px;
+    box-shadow: 8px 8px 0 rgba(43,33,24,0.18);
+  }
+  .win-titlebar{
+    background: var(--rose);
+    color:#fff;
+    font-family:'Press Start 2P', monospace;
+    font-size: 10px;
+    padding: 8px 10px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .win-dots{ display:flex; gap:5px; }
+  .win-dots i{
+    width:8px; height:8px;
+    border-radius:50%;
+    background: rgba(255,255,255,0.85);
+    display:inline-block;
+  }
+  .win-body{
+    background: var(--cream);
+    padding: 26px 18px 22px;
+  }
+  .cat{
+    font-size: 62px;
+    line-height:1;
+    margin-bottom: 14px;
+    animation: blink 3.4s ease-in-out infinite;
+  }
+  @keyframes blink{
+    0%,92%,100%{ transform: scaleY(1); }
+    95%{ transform: scaleY(0.1); }
+  }
+  .ask{
+    font-weight:700;
+    font-size: 15px;
+    line-height:1.5;
+    margin-bottom: 22px;
+  }
+  .ask .who{ color: var(--rose-dark); }
+
+  .btn-row{
+    position:relative;
+    height: 46px;
+  }
+  .btn{
+    font-family:'Manrope', sans-serif;
+    font-weight:700;
+    font-size:13px;
+    padding: 10px 22px;
+    border-radius: 8px;
+    border:2px solid var(--ink);
+    cursor:pointer;
+    background:#fff;
+  }
+  .yes-btn{
+    background: var(--rose);
+    color:#fff;
+    border-color: var(--rose-dark);
+    position:relative;
+    z-index:2;
+  }
+  .yes-btn:hover{ background: var(--rose-dark); }
+  .no-btn{
+    position:absolute;
+    top:0;
+    left: 130px;
+    transition: left .18s ease, top .18s ease;
+    z-index:2;
+  }
+
+  /* ---------- Scene 4: Celebration ---------- */
+  .celebrate-title{
+    font-family:'Caveat', cursive;
+    font-size: 44px;
+    color: var(--rose-dark);
+    margin-bottom:6px;
+  }
+  .celebrate-sub{
+    font-size:14px;
+    color: var(--ink-soft);
+    max-width: 320px;
+    line-height:1.6;
+    margin-bottom: 22px;
+  }
+  .badge{
+    font-family:'Press Start 2P', monospace;
+    font-size:11px;
+    background: var(--rose);
+    color:#fff;
+    padding: 12px 20px;
+    border-radius: 999px;
+    border: 2px solid var(--rose-dark);
+    letter-spacing:0.04em;
+  }
+  .cat.big{ font-size: 84px; }
+
+  .confetti{
+    position:fixed; inset:0;
+    pointer-events:none;
+    z-index:5;
+    overflow:hidden;
+  }
+  .confetti span{
+    position:absolute;
+    top:-10%;
+    font-size: 20px;
+    animation: fall linear forwards;
+  }
+  @keyframes fall{
+    to{ transform: translateY(115vh) rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+
+<div class="ambient" id="ambient"></div>
+<div class="confetti" id="confetti"></div>
+
+<div class="stage">
+
+  <!-- SCENE 1 -->
+  <div class="scene active" id="scene1">
+    <div class="envelope" id="envelope">
+      <div class="env-body"></div>
+      <div class="env-flap"></div>
+      <div class="env-seal">♥</div>
+    </div>
+    <div class="label-title">From Rasya, For You ♥</div>
+    <div class="hint">ketuk amplopnya</div>
+  </div>
+
+  <!-- SCENE 2 -->
+  <div class="scene" id="scene2">
+    <div class="ring-zone" id="ringZone">
+      <div class="ring">💍</div>
+      <div class="arrow">🏹</div>
+    </div>
+    <div class="caveat-line">Cupid never misses twice ♥</div>
+    <div class="hint">ketuk untuk lanjut</div>
+  </div>
+
+  <!-- SCENE 3 -->
+  <div class="scene" id="scene3">
+    <div class="window">
+      <div class="win-titlebar">
+        <span>LOVE.EXE</span>
+        <div class="win-dots"><i></i><i></i><i></i></div>
+      </div>
+      <div class="win-body">
+        <div class="cat">🐱‍❤️</div>
+        <div class="ask">Do you want to be my<br>girlfriend, <span class="who">Orang Cantik</span>? ♥</div>
+        <div class="btn-row">
+          <button class="btn yes-btn" id="yesBtn">YES</button>
+          <button class="btn no-btn" id="noBtn">NO</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 4 -->
+  <div class="scene" id="scene4">
+    <div class="cat big">😻</div>
+    <div class="celebrate-title">Yayy! I love you ♥</div>
+    <div class="celebrate-sub">Aku beneran seneng banget kamu mau terima, Orang Cantik.<br>Makasih udah jadi jawaban dari surat ini ♥</div>
+    <div class="badge">RASYA ♥ ORANG CANTIK</div>
+  </div>
+
+</div>
+
+<script>
+  // ---------- ambient floating hearts on background ----------
+  const ambient = document.getElementById('ambient');
+  for(let i=0;i<14;i++){
+    const s = document.createElement('span');
+    s.textContent = '♥';
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.fontSize = (12 + Math.random()*14) + 'px';
+    s.style.animationDuration = (10 + Math.random()*10) + 's';
+    s.style.animationDelay = (Math.random()*10) + 's';
+    ambient.appendChild(s);
+  }
+
+  function goTo(id){
+    document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  // Scene 1 -> 2
+  const envelope = document.getElementById('envelope');
+  envelope.addEventListener('click', () => {
+    if(!envelope.classList.contains('open')){
+      envelope.classList.add('open');
+      setTimeout(() => goTo('scene2'), 550);
+    }
+  });
+
+  // Scene 2 -> 3
+  document.getElementById('ringZone').addEventListener('click', () => goTo('scene3'));
+  document.querySelector('#scene2 .hint').addEventListener('click', () => goTo('scene3'));
+
+  // Scene 3: NO button dodges
+  const noBtn = document.getElementById('noBtn');
+  const btnRow = document.querySelector('.btn-row');
+  function dodge(){
+    const rowRect = btnRow.getBoundingClientRect();
+    const maxLeft = Math.max(rowRect.width - 90, 10);
+    const maxTop = Math.max(rowRect.height - 40, 0) + 30;
+    const newLeft = Math.random() * maxLeft;
+    const newTop = (Math.random() - 0.5) * maxTop;
+    noBtn.style.left = newLeft + 'px';
+    noBtn.style.top = newTop + 'px';
+  }
+  noBtn.addEventListener('mouseenter', dodge);
+  noBtn.addEventListener('click', (e) => { e.preventDefault(); dodge(); });
+  noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); dodge(); });
+
+  // Scene 3 -> 4
+  document.getElementById('yesBtn').addEventListener('click', () => {
+    goTo('scene4');
+    burstConfetti();
+  });
+
+  // ---------- confetti hearts burst ----------
+  function burstConfetti(){
+    const box = document.getElementById('confetti');
+    const symbols = ['♥','💗','💕','💖'];
+    for(let i=0;i<60;i++){
+      const s = document.createElement('span');
+      s.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+      s.style.left = Math.random()*100 + 'vw';
+      s.style.fontSize = (14 + Math.random()*18) + 'px';
+      s.style.color = Math.random() > 0.5 ? '#D0466B' : '#E3AE4E';
+      s.style.animationDuration = (2.2 + Math.random()*2) + 's';
+      s.style.animationDelay = (Math.random()*1.2) + 's';
+      box.appendChild(s);
+      setTimeout(() => s.remove(), 5000);
+    }
+  }
+  // keep gently raining hearts after the burst
+  setInterval(() => {
+    if(document.getElementById('scene4').classList.contains('active')){
+      burstConfetti();
+    }
+  }, 2600);
+</script>
+
+</body>
+</html>
